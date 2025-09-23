@@ -11,10 +11,25 @@ export default function ClientsPage() {
   useEffect(() => {
     (async () => {
       try {
-        const ses = await fetch("/api/auth/refresh", { method: "POST" }).then((r) => r.json());
+        const sesRes = await fetch("/api/auth/refresh", { method: "POST", cache: "no-store" });
+        let ses: any = null;
+        try {
+          const sesText = await sesRes.text();
+          ses = sesText ? JSON.parse(sesText) : null;
+        } catch {
+          ses = null;
+        }
         const firmId = ses?.data?.session?.user?.firmId;
         if (!firmId) return setLoading(false);
-        const data = await fetch(`/api/firms/${firmId}/clients?ts=${Date.now()}`, { cache: "no-store" }).then((r) => r.json());
+
+        const res = await fetch(`/api/firms/${firmId}/clients?ts=${Date.now()}`, { cache: "no-store" });
+        let data: any = null;
+        try {
+          const text = await res.text();
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = null;
+        }
         setClients(data?.data?.clients ?? []);
       } finally {
         setLoading(false);

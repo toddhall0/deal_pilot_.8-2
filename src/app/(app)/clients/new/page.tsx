@@ -34,7 +34,14 @@ export default function NewClientPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const ses = await fetch("/api/auth/refresh", { method: "POST" }).then((r) => r.json());
+      const sesRes = await fetch("/api/auth/refresh", { method: "POST", cache: "no-store" });
+      let ses: any = null;
+      try {
+        const sesText = await sesRes.text();
+        ses = sesText ? JSON.parse(sesText) : null;
+      } catch {
+        ses = null;
+      }
       const firmId = ses?.data?.session?.user?.firmId as string | undefined;
       if (!firmId) {
         setError("No firm detected in session.");
@@ -51,10 +58,18 @@ export default function NewClientPage() {
           primaryContactPhone: data.primaryContactPhone ?? null,
           address: data.address ?? null,
         }),
-      }).then((r) => r.json());
+      });
 
-      if (!res?.success) {
-        setError(res?.error ?? "Failed to create client.");
+      let json: any = null;
+      try {
+        const text = await res.text();
+        json = text ? JSON.parse(text) : null;
+      } catch {
+        json = null;
+      }
+
+      if (!res.ok || !json?.success) {
+        setError(json?.error ?? `Failed to create client (status ${res.status}).`);
         setSubmitting(false);
         return;
       }
