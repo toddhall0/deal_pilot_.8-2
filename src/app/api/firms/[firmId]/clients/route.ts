@@ -26,7 +26,7 @@ export async function GET(_: Request, context: { params: Promise<{ firmId: strin
     if (msg === "UNAUTHENTICATED") return unauthorized();
     if (msg === "FORBIDDEN") return forbidden();
     console.error("GET /api/firms/[firmId]/clients error:", e);
-    return serverError();
+    return serverError(msg);
   }
 }
 
@@ -53,7 +53,7 @@ export async function POST(request: Request, context: { params: Promise<{ firmId
     if (msg === "UNAUTHENTICATED") return unauthorized();
     if (msg === "FORBIDDEN") return forbidden();
     console.error("POST /api/firms/[firmId]/clients error:", e);
-    return serverError();
+    return serverError(msg);
   }
 }
 
